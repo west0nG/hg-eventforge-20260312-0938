@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+/* Global canvas and graph styles */
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, sans-serif;
+  background-color: #1a1a2e;
+  color: #e2e8f0;
+}
+
+/* D3 graph SVG styles */
+.graph-canvas svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Event node styles */
+.node-event circle {
+  fill: #3b4a6b;
+  stroke: #6b7fad;
+  stroke-width: 2px;
+  cursor: pointer;
+}
+
+.node-event.selected circle {
+  stroke: #60a5fa;
+  stroke-width: 3px;
+}
+
+.node-event.error circle {
+  stroke: #ef4444;
+  fill: #4a2020;
+}
+
+.node-event.warning circle {
+  stroke: #f59e0b;
+  fill: #3a3015;
+}
+
+/* Variable node styles */
+.node-variable circle {
+  fill: #1e3a2f;
+  stroke: #34d399;
+  stroke-width: 2px;
+  cursor: default;
+}
+
+/* Link styles */
+.link-reads {
+  stroke: #6b7fad;
+  stroke-dasharray: 5,3;
+  stroke-width: 1.5px;
+  fill: none;
+}
+
+.link-writes {
+  stroke: #60a5fa;
+  stroke-width: 2px;
+  fill: none;
+}
+
+.link-followup {
+  stroke: #a78bfa;
+  stroke-width: 2px;
+  fill: none;
+  marker-end: url(#arrowhead);
+}
+
+/* Node labels */
+.node-label {
+  font-size: 11px;
+  fill: #e2e8f0;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1a1a2e;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3b4a6b;
+  border-radius: 3px;
+}

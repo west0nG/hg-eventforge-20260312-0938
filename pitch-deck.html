@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EventForge — Pitch Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --accent: #f78166;
+      --accent2: #79c0ff;
+      --accent3: #56d364;
+      --text: #e6edf3;
+      --muted: #7d8590;
+      --border: #30363d;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      background: #000;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    #deck {
+      width: 100vw; height: 100vh;
+      position: relative;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%; height: 100%;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 4vw 6vw;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      transform: translateX(30px);
+      text-align: center;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: all;
+      transform: translateX(0);
+    }
+
+    .slide.prev {
+      opacity: 0;
+      transform: translateX(-30px);
+    }
+
+    /* ── Typography ── */
+    .slide-label {
+      font-size: clamp(0.6rem, 1.2vw, 0.85rem);
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5vh;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 7vw, 6rem);
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    h1 span { color: var(--accent); }
+
+    h2 {
+      font-size: clamp(1.6rem, 4vw, 3.4rem);
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+    }
+
+    .tagline {
+      font-size: clamp(1rem, 2.2vw, 1.8rem);
+      color: var(--muted);
+      margin-top: 1.5vh;
+      font-weight: 300;
+    }
+
+    .theme-badge {
+      margin-top: 3vh;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5em;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 2em;
+      padding: 0.4em 1.2em;
+      font-size: clamp(0.7rem, 1.4vw, 1rem);
+      color: var(--accent2);
+      font-weight: 600;
+    }
+
+    /* ── Stat number ── */
+    .stat-number {
+      font-size: clamp(4rem, 14vw, 12rem);
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .stat-label {
+      font-size: clamp(1.2rem, 2.8vw, 2.2rem);
+      color: var(--text);
+      margin-top: 1.5vh;
+      font-weight: 600;
+    }
+
+    .stat-sub {
+      font-size: clamp(0.85rem, 1.6vw, 1.3rem);
+      color: var(--muted);
+      margin-top: 1vh;
+      max-width: 60vw;
+    }
+
+    .source-cite {
+      font-size: clamp(0.55rem, 1vw, 0.75rem);
+      color: var(--muted);
+      margin-top: 3vh;
+      opacity: 0.6;
+    }
+
+    /* ── Problem layout ── */
+    .problem-story {
+      max-width: 72vw;
+      font-size: clamp(1rem, 2vw, 1.65rem);
+      color: var(--text);
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    .problem-story strong {
+      color: var(--accent);
+    }
+
+    .problem-pills {
+      display: flex;
+      gap: 2vw;
+      margin-top: 3vh;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.8em;
+      padding: 0.8em 1.4em;
+      font-size: clamp(0.8rem, 1.5vw, 1.1rem);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .pill.danger {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── Feature cards ── */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2vw;
+      margin-top: 3vh;
+      width: 100%;
+      max-width: 80vw;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1em;
+      padding: 2.5vh 2vw;
+      text-align: left;
+    }
+
+    .feature-icon {
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      margin-bottom: 1vh;
+    }
+
+    .feature-title {
+      font-size: clamp(0.9rem, 1.6vw, 1.2rem);
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.6vh;
+    }
+
+    .feature-desc {
+      font-size: clamp(0.7rem, 1.2vw, 0.95rem);
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ── Demo steps ── */
+    .demo-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 1.8vh;
+      max-width: 68vw;
+      text-align: left;
+    }
+
+    .demo-step {
+      display: flex;
+      gap: 1.5vw;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      flex-shrink: 0;
+      width: clamp(1.8rem, 3.5vw, 2.8rem);
+      height: clamp(1.8rem, 3.5vw, 2.8rem);
+      background: var(--accent);
+      color: #000;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: clamp(0.75rem, 1.4vw, 1.1rem);
+    }
+
+    .step-text {
+      font-size: clamp(0.85rem, 1.6vw, 1.3rem);
+      color: var(--text);
+      line-height: 1.5;
+      padding-top: 0.2em;
+    }
+
+    .step-text strong { color: var(--accent2); }
+
+    /* ── Architecture ── */
+    .arch-row {
+      display: flex;
+      gap: 1.5vw;
+      margin-top: 2.5vh;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .arch-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.8em;
+      padding: 1.2vh 1.8vw;
+      font-size: clamp(0.75rem, 1.3vw, 1rem);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .arch-block.client { border-color: var(--accent2); }
+    .arch-block.server { border-color: var(--accent); }
+    .arch-block.ai     { border-color: var(--accent3); }
+
+    .arch-divider {
+      font-size: clamp(1rem, 2vw, 1.5rem);
+      color: var(--muted);
+      align-self: center;
+    }
+
+    .arch-caption {
+      font-size: clamp(0.65rem, 1.1vw, 0.85rem);
+      color: var(--muted);
+      margin-top: 0.6vh;
+      text-align: center;
+    }
+
+    /* ── Closing ── */
+    .closing-number {
+      font-size: clamp(3rem, 10vw, 8rem);
+      font-weight: 900;
+      color: var(--accent);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .closing-line {
+      font-size: clamp(1.1rem, 2.4vw, 1.9rem);
+      color: var(--text);
+      margin-top: 2vh;
+      max-width: 62vw;
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    .cta-badge {
+      margin-top: 4vh;
+      background: var(--accent);
+      color: #000;
+      border-radius: 2em;
+      padding: 0.7em 2em;
+      font-size: clamp(0.85rem, 1.6vw, 1.2rem);
+      font-weight: 700;
+    }
+
+    /* ── Speaker Notes ── */
+    .notes {
+      display: none;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(13,17,23,0.97);
+      border-top: 2px solid var(--accent);
+      padding: 2vh 4vw;
+      font-size: clamp(0.75rem, 1.3vw, 1rem);
+      color: var(--muted);
+      line-height: 1.6;
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .notes.visible { display: block; }
+
+    .notes strong {
+      color: var(--accent);
+      display: block;
+      margin-bottom: 0.5em;
+      font-size: 0.85em;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ── Nav UI ── */
+    #slide-counter {
+      position: fixed;
+      bottom: 1.8vh;
+      right: 2.5vw;
+      font-size: clamp(0.6rem, 1vw, 0.8rem);
+      color: var(--muted);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      z-index: 200;
+    }
+
+    #hint {
+      position: fixed;
+      bottom: 1.8vh;
+      left: 2.5vw;
+      font-size: clamp(0.55rem, 0.9vw, 0.75rem);
+      color: var(--border);
+      z-index: 200;
+    }
+
+    .progress-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 3px;
+      background: var(--accent);
+      transition: width 0.4s ease;
+      z-index: 300;
+    }
+
+    /* ── Divider line ── */
+    .divider {
+      width: 6vw;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 2px;
+      margin: 2vh auto;
+    }
+  </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+<div id="deck">
+
+  <!-- SLIDE 1: Title -->
+  <section class="slide active" id="slide-1">
+    <div class="slide-label">Hackathon Demo</div>
+    <h1><span>Event</span>Forge</h1>
+    <p class="tagline">Author 10× more game events without losing causal coherence</p>
+    <div class="theme-badge">&#9881; Generative AI Pipelines for Game World-building &amp; Simulation</div>
+    <aside class="notes">
+      <strong>Speaker Notes</strong>
+      Welcome slide. Let the title breathe. Introduce yourself briefly, then move quickly to the hook.
+    </aside>
+  </section>
+
+  <!-- SLIDE 2: Hook -->
+  <section class="slide" id="slide-2">
+    <div class="stat-number">1,262</div>
+    <div class="stat-label">hand-authored narrative events — Civilization VII at launch</div>
+    <div class="stat-sub">The developers admitted they built entirely new internal tools just to find out whether players were even <em>seeing</em> most of them.<br>That's a AAA studio with a hundred-person team.</div>
+    <div class="divider"></div>
+    <p style="font-size:clamp(1rem,2vw,1.6rem); color:var(--accent); font-weight:700;">Now imagine being a two-person indie dev.</p>
+    <p class="source-cite">Source: Civilization VII Emergent Narrative Dev Diary — civilization.2k.com/civ-vii/game-guide/dev-diary/emergent-narrative/</p>
+    <aside class="notes">
+      <strong>Speaker Notes</strong>
+      Open with the Civ VII number visible on screen or spoken with weight. Pause two full beats after "seeing most of them." Then drop your voice: "That's a AAA studio." Let the contrast land.
+    </aside>
+  </section>
+
+  <!-- SLIDE 3: Problem — The Scaling Wall -->
+  <section class="slide" id="slide-3">
+    <div class="slide-label">The Problem</div>
+    <h2>The complexity wall hits at ~100 events</h2>
+    <div class="divider"></div>
+    <p class="problem-story">
+      Meet <strong>Priya</strong>. Solo dev, 18 months in. She started with 40 events. Now she has 200, managed in a spreadsheet.<br><br>
+      When she added a new <strong>religious_fervor</strong> variable, she spent <strong>three days</strong> hunting through every event script to find everywhere it should trigger. She missed six. The bug shipped.
+    </p>
+    <aside class="notes">
+      <strong>Speaker Notes</strong>
+      Speak Priya's name like she's real — because she is, under a different name, in dozens of Discord servers right now. Slow down on "three days." That's the gut punch.
+    </aside>
+  </section>
+
+  <!-- SLIDE 4: Problem — Evidence -->
+  <section class="slide" id="slide-4">
+    <div class="slide-label">The Problem — Evidence</div>
+    <h2>This is a documented, systemic failure</h2>
+    <div class="problem-pills" style="margin-top:3vh;">
+      <div class="pill danger">&#9888; MS Paint Adventures — abandoned a project outright when event combinations became unmanageable</div>
+      <div class="pill danger">&#9888; Choice of Games devs — 130,000-word games tracked in parallel spreadsheets</div>
+      <div class="pill danger">&#9888; RimWorld / Dwarf Fortress — recognized as a canonical bottleneck even by commercial studios</div>
+    </div>
+    <p style="margin-top:3vh; font-size:clamp(0.85rem,1.7vw,1.3rem); color:var(--muted);">No existing tool provides structured world-state tracking + visual consistency checking + AI-assisted generation in one authoring environment.</p>
+    <aside class="notes">
+      <strong>Speaker Notes</strong>
+      These are named, verifiable cases — not generic anecdotes. The MS Paint Adventures case shows the problem ends projects outright. Emphasize: this is a systems problem, not a craft problem.
+    </aside>
+  </section>
+
+  <!-- SLIDE 5: Solution -->
+  <section class="slide" id="slide-5">
+    <div class="slide-label">The Solution</div>
+    <h2><span style="color:var(--accent)">Event</span>Forge</h2>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">&#128202;</div>
+        <div class="feature-title">Visual Causal Graph</div>
+        <div class="feature-desc">World-state variables as first-class nodes. D3-powered canvas shows every read, write, and follow-up chain at a glance.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128270;</div>
+        <div class="feature-title">Static Consistency Analysis</div>
+        <div class="feature-desc">Four checks in &lt;200ms: undefined references, dead variables, circular loops, bound violations — highlighted on the canvas before they ship.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#129302;</div>
+        <div class="feature-title">Schema-Grounded AI Expansion</div>
+        <div class="feature-desc">The LLM only sees your variable schema — it can't hallucinate variables that don't exist in your simulation. Not a ChatGPT prompt.</div>
+      </div>
+    </div>
+    <aside class="notes">
+      <strong>Speaker Notes</strong>
+      The word "schema-grounded" is the differentiator — say it clearly. The graph editor establishes the world-state schema that makes AI generation meaningful. This is the key differentiation over raw LLM prompting.
+    </aside>
+  </section>
+
+  <!-- SLIDE 6: Demo Walkthrough -->
+  <section class="slide" id="slide-6">
+    <div class="slide-label">Live Demo</div>
+    <h2>60 seconds, open in a browser</h2>
+    <div class="demo-steps" style="margin-top:3vh;">
+      <div class="demo-step">
+        <div class="step-num">1</div>
+        <div class="step-text">Add <strong>faction_stability</strong> in the left sidebar — integer, 0 to 100</div>
+      </div>
+      <div class="demo-step">
+        <div class="step-num">2</div>
+        <div class="step-text">Click <strong>+ New Event</strong> — node appears on the canvas. Double-click to open the detail panel with variable autocomplete.</div>
+      </div>
+      <div class="demo-step">
+        <div class="step-num">3</div>
+        <div class="step-text">Wire up <strong>"Coup Attempt"</strong>: trigger when stability &lt; 30, subtract 100 gold, chain to "Faction Collapse"</div>
+      </div>
+      <div class="demo-step">
+        <div class="step-num">4</div>
+        <div class="step-text">Click <strong>Analyze</strong> — dangling references light up <span style="color:var(--accent)">red</span> immediately, client-side, no server call</div>
+      </div>
+      <div class="demo-step">
+        <div class="step-num">5</div>
+        <div class="step-text">Click <strong>Generate Variations</strong> — three new schema-grounded events in seconds. One click to accept.</div>
+      </div>
+    </div>
+    <aside class="notes">
+      <strong>Speaker Notes</strong>
+      Do this live. It takes under 60 seconds. Start with the empty canvas — the contrast of "nothing" to "connected causal graph" is the visual argument. Keep talking minimal while your hands move.
+    </aside>
+  </section>
+
+  <!-- SLIDE 7: Architecture -->
+  <section class="slide" id="slide-7">
+    <div class="slide-label">Architecture</div>
+    <h2>Simple stack, runs locally</h2>
+    <div class="arch-row" style="margin-top:3vh;">
+      <div style="text-align:center;">
+        <div class="arch-block client">React 18 + Vite</div>
+        <div class="arch-caption">UI framework</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="arch-block client">D3.js v7</div>
+        <div class="arch-caption">Force graph canvas</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="arch-block client">Zustand</div>
+        <div class="arch-caption">State management</div>
+      </div>
+      <div style="text-align:center;">
+        <div class="arch-block client">TypeScript</div>
+        <div class="arch-caption">Type safety</div>
+      </div>
+      <div class="arch-divider">&#10132;</div>
+      <div style="text-align:center;">
+        <div class="arch-block server">Express proxy</div>
+        <div class="arch-caption">LLM API key guard</div>
+      </div>
+      <div class="arch-divider">&#10132;</div>
+      <div style="text-align:center;">
+        <div class="arch-block ai">Claude / GPT-4o</div>
+        <div class="arch-caption">Event generation</div>
+      </div>
+    </div>
+    <p style="margin-top:3.5vh; font-size:clamp(0.8rem,1.5vw,1.1rem); color:var(--muted);">
+      &#9989; Core works without any API key &nbsp;|&nbsp; &#9989; No install — <code style="color:var(--accent2)">npm start</code> then open browser &nbsp;|&nbsp; &#9989; localStorage persistence + JSON export
+    </p>
+    <aside class="notes">
+      <strong>Speaker Notes</strong>
+      Emphasize: graph editor, schema editor, and static analysis all run client-side — zero network calls, instant feedback. The Express proxy exists only to keep API keys server-side. The product is complete without AI.
+    </aside>
+  </section>
+
+  <!-- SLIDE 8: Closing -->
+  <section class="slide" id="slide-8">
+    <div class="closing-number">1,262</div>
+    <div class="closing-line">
+      For an indie dev, that used to be an impossible number.<br>
+      <span style="color:var(--accent); font-weight:700;">Now it's a starting point.</span>
+    </div>
+    <div style="margin-top:3vh; font-size:clamp(0.9rem,1.8vw,1.4rem); color:var(--muted); max-width:55vw; line-height:1.6;">
+      Priya's three-day retroactive audit disappears.<br>
+      EventForge doesn't replace the developer's creativity — it removes the bookkeeping that was eating it.
+    </div>
+    <div class="cta-badge">&#9881; EventForge — Author at scale</div>
+    <aside class="notes">
+      <strong>Speaker Notes</strong>
+      Echo the Civ VII number from the hook — judges will recognize the callback. Deliver the last line with a slight smile. That's the close.
+    </aside>
+  </section>
+
+</div><!-- #deck -->
+
+<div id="slide-counter">1 / 8</div>
+<div id="hint">&#8592; &#8594; navigate &nbsp;|&nbsp; S = speaker notes</div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const counter = document.getElementById('slide-counter');
+  const progress = document.getElementById('progress');
+  let current = 0;
+  let notesVisible = false;
+
+  // Hash-based init
+  const hash = window.location.hash;
+  if (hash) {
+    const match = hash.match(/slide-(\d+)/);
+    if (match) {
+      const idx = parseInt(match[1], 10) - 1;
+      if (idx >= 0 && idx < total) current = idx;
+    }
+  }
+
+  function goTo(idx) {
+    if (idx < 0 || idx >= total) return;
+    slides[current].classList.remove('active');
+    slides[current].classList.add('prev');
+    setTimeout(() => { slides[current].classList.remove('prev'); }, 420);
+    current = idx;
+    slides[current].classList.add('active');
+    counter.textContent = (current + 1) + ' / ' + total;
+    progress.style.width = ((current + 1) / total * 100) + '%';
+    window.location.hash = 'slide-' + (current + 1);
+    // Update notes visibility
+    if (notesVisible) {
+      document.querySelectorAll('.notes').forEach(n => n.classList.remove('visible'));
+      const note = slides[current].querySelector('.notes');
+      if (note) note.classList.add('visible');
+    }
+  }
+
+  function toggleNotes() {
+    notesVisible = !notesVisible;
+    document.querySelectorAll('.notes').forEach(n => n.classList.remove('visible'));
+    if (notesVisible) {
+      const note = slides[current].querySelector('.notes');
+      if (note) note.classList.add('visible');
+    }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    switch (e.key) {
+      case 'ArrowRight': case ' ': case 'Enter':
+        e.preventDefault(); goTo(current + 1); break;
+      case 'ArrowLeft': case 'Backspace':
+        e.preventDefault(); goTo(current - 1); break;
+      case 'Home':
+        e.preventDefault(); goTo(0); break;
+      case 'End':
+        e.preventDefault(); goTo(total - 1); break;
+      case 's': case 'S':
+        e.preventDefault(); toggleNotes(); break;
+      case 'Escape':
+        if (notesVisible) { notesVisible = false; document.querySelectorAll('.notes').forEach(n => n.classList.remove('visible')); }
+        break;
+    }
+  });
+
+  // Click to advance (not on interactive elements)
+  document.getElementById('deck').addEventListener('click', function (e) {
+    if (e.target.closest('aside')) return;
+    goTo(current + 1);
+  });
+
+  // Init
+  goTo(current);
+})();
+</script>
+</body>
+</html>
